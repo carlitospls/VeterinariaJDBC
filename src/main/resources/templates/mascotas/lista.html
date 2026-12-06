@@ -113,7 +113,8 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="m : ${mascotas}">
+                <tr th:each="m : ${mascotas}" th:classappend="${m.vacunas == 5} ? 'table-success'">
+<!--                <tr th:each="m : ${mascotas}">-->
                     <td th:text="${m.chip}">000000000000000</td>
                     <td th:text="${m.nombre}">Nombre</td>
                     <td th:text="${m.veterinarioNombre}">Veterinario</td>
