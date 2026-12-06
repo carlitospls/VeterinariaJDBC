@@ -110,7 +110,7 @@
                     <td th:text="${m.nombre}">Nombre</td>
                     <td th:text="${m.veterinarioNombre}">Veterinario</td>
                     <td th:text="${#temporals.format(m.fechaNacimiento, 'dd/MM/yyyy')}">01/01/2000</td>
-                    <td th:text="${m.vacunas == 5}? 'Completa': (${m.vacunas == 0} ? 'Sin vacunar': ${m.vacunas})"></td>
+                    <td th:text="${m.vacunas == 5}? 'Completa': (${m.vacunas == 0} ? 'Sin vacunar': (${m.vacunas} + ' de 5'))"></td>
 
                     <td>
                         <a th:href="@{/mascotas/editar/{chip}(chip=${m.chip})}"
