@@ -54,7 +54,7 @@ public class MascotaController {
 
         // Con errores no se añade "mascotas": la vista no muestra la tabla
         if (!result.hasErrors()) {
-            List<MascotaDto> mascotas = mascotaService.buscar(filtro.getVeterinarioId(), desde, hasta, filtro.getNombreMascota(), filtro.getMostrar(), filtro.getOrden(), filtro.isPendientes(), filtro.isSoloCachorros())
+            List<MascotaDto> mascotas = mascotaService.buscar(filtro.getVeterinarioId(), desde, hasta, filtro.getNombreMascota(), filtro.getMostrar(), filtro.getOrden(), filtro.isSoloCachorros(), filtro.isPendientes())
                     .stream()
                     .map(mascotaMapper::toDto)
                     .toList();
