@@ -45,7 +45,7 @@ public class MascotaService {
                 .filter(m -> veterinarioId == null || m.getVeterinario().getId().equals(veterinarioId))
                 .filter(m -> anioDesde == null || m.getFechaNacimiento().getYear() >= anioDesde)
                 .filter(m -> anioHasta == null || m.getFechaNacimiento().getYear() <= anioHasta)
-                .filter(m -> nombreMascota == null) || nombreMascota.isBlank() || nombreMascota.toLowerCase().contains(nombreMascota.toLowerCase())
+                .filter(m -> nombreMascota == null || nombreMascota.isBlank() || m.getNombre().toLowerCase().startsWith(nombreMascota.toLowerCase()))
                 .filter(m -> !soloCachorros || m.getFechaNacimiento().isAfter(fechaCachorro))
                 .sorted(comparador).limit(mostrar).toList();
     }

@@ -51,12 +51,11 @@
         </div>
         <!-- Nuevos filtros-->
         <div class="row g-2 align-items-start">
-            <div class="col-md-4">
                 <div class="col-md-4">
                     <label for="nombreMascota" class="form-label">Nombre</label>
                     <input type="text" th:field="*{nombreMascota}" class="form-control">
                 </div>
-            </div>
+
             <div class="col-md-2">
                 <label for="mostrar" class="form-label">Mostrar</label>
                 <input type="text" inputmode="numeric" th:field="*{mostrar}" class="form-control"
@@ -66,9 +65,9 @@
             <div class="col-md-3">
                 <label for="orden" class="form-label">Ordenar por</label>
                 <select th:field="*{orden}" class="form-select">
-                    <option value="fecha">Nombre</option>
-                    <option value="artista">Edad</option>
-                    <option value="sala">Veterinario</option>
+                    <option value="nombre">Nombre</option>
+                    <option value="edad">Edad</option>
+                    <option value="veterinario">Veterinario</option>
                 </select>
             </div>
             <div class="col-md-3 d-flex align-items-center" style="padding-top: 2rem;">

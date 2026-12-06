@@ -22,8 +22,8 @@ public class FiltroMascotasDto {
 
     private String nombreMascota;
 
-    @Min(value = 1, message = "Debe estar entre 0 y 10")
-    @Max(value = 10, message = "Debe estar entre 0 y 10")
+    @Min(value = 1, message = "Debe estar entre 1 y 10")
+    @Max(value = 10, message = "Debe estar entre 1 y 10")
     private Integer mostrar;
 
     private String orden;
