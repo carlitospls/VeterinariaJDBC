@@ -29,4 +29,7 @@ public class FiltroMascotasDto {
     private String orden;
 
     private boolean soloCachorros;
+
+    private boolean pendientes;
+
 }

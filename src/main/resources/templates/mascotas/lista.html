@@ -68,6 +68,7 @@
                     <option value="nombre">Nombre</option>
                     <option value="edad">Edad</option>
                     <option value="veterinario">Veterinario</option>
+                    <option value="vacunas">Vacunas</option>
                 </select>
             </div>
             <div class="col-md-3 d-flex align-items-center" style="padding-top: 2rem;">
@@ -75,6 +76,12 @@
                     <input type="checkbox" th:field="*{soloCachorros}" class="form-check-input">
                     <label class="form-check-label" th:for="${#ids.prev('soloCachorros')}">
                         Solo cachorros
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" th:field="*{pendientes}" class="form-check-input">
+                    <label class="form-check-label" th:for="${#ids.prev('pendientes')}">
+                        Pendientes
                     </label>
                 </div>
             </div>
@@ -102,6 +109,7 @@
                     <th class="col-accion">Editar</th>
                     <th class="col-accion">Borrar</th>
                     <th class="col-accion">Vacunar</th>
+                    <th class="col-accion">Anular</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -131,6 +139,15 @@
                               onsubmit="return confirm('¿Seguro que quieres vacunar esta mascota?');">
                             <button type="submit" class="btn btn-success" title="vacunar">
                                 <i class="bi bi-capsule-pill"></i>
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        <form th:action="@{/mascotas/anular/{chip}(chip=${m.chip})}" method="post"
+                              onsubmit="return confirm('¿Seguro que quieres anular una vacuna de esta mascota?');">
+                            <button type="submit" class="btn border-danger" title="anular">
+                                <i class="bi bi-skip-backward-btn"></i>
                             </button>
                         </form>
                     </td>

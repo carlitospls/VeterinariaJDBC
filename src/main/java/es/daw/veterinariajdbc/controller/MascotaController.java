@@ -5,6 +5,7 @@ import es.daw.veterinariajdbc.dto.FiltroMascotasDto;
 import es.daw.veterinariajdbc.dto.MascotaDto;
 import es.daw.veterinariajdbc.exception.ChipDuplicadoException;
 import es.daw.veterinariajdbc.exception.MascotaDemasiadoJovenException;
+import es.daw.veterinariajdbc.exception.SinVacunasException;
 import es.daw.veterinariajdbc.exception.VacunacionCompletaException;
 import es.daw.veterinariajdbc.mapper.VeterinarioMapper;
 import es.daw.veterinariajdbc.mapper.MascotaMapper;
@@ -53,7 +54,8 @@ public class MascotaController {
 
         // Con errores no se añade "mascotas": la vista no muestra la tabla
         if (!result.hasErrors()) {
-            List<MascotaDto> mascotas = mascotaService.buscar(filtro.getVeterinarioId(), desde, hasta, filtro.getNombreMascota(), filtro.getMostrar(), filtro.getOrden(), filtro.isSoloCachorros()).stream()
+            List<MascotaDto> mascotas = mascotaService.buscar(filtro.getVeterinarioId(), desde, hasta, filtro.getNombreMascota(), filtro.getMostrar(), filtro.getOrden(), filtro.isPendientes(), filtro.isSoloCachorros())
+                    .stream()
                     .map(mascotaMapper::toDto)
                     .toList();
             model.addAttribute("mascotas", mascotas);
@@ -120,6 +122,19 @@ public class MascotaController {
             redirectAttributes.addFlashAttribute("mensaje", "Vacuna registrada para " + mascotaService.buscarPorChip(chip).getNombre() + ". LLeva " + mascotaService.buscarPorChip(chip).getVacunas() + " de 5");
 
         } catch (VacunacionCompletaException | MascotaDemasiadoJovenException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+
+        }
+        return "redirect:/mascotas";
+    }
+    @PostMapping("/anular/{chip}")
+    public String anular(@PathVariable String chip,
+                          RedirectAttributes redirectAttributes) {
+        try {
+            mascotaService.anular(chip);
+            redirectAttributes.addFlashAttribute("mensaje", "Vacuna anulada para " + mascotaService.buscarPorChip(chip).getNombre() + ". LLeva " + mascotaService.buscarPorChip(chip).getVacunas() + " de 5");
+
+        } catch (SinVacunasException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
 
         }

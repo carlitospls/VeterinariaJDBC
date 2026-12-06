@@ -1,9 +1,6 @@
 package es.daw.veterinariajdbc.service;
 
-import es.daw.veterinariajdbc.exception.ChipDuplicadoException;
-import es.daw.veterinariajdbc.exception.MascotaDemasiadoJovenException;
-import es.daw.veterinariajdbc.exception.RecursoNoEncontradoException;
-import es.daw.veterinariajdbc.exception.VacunacionCompletaException;
+import es.daw.veterinariajdbc.exception.*;
 import es.daw.veterinariajdbc.model.Veterinario;
 import es.daw.veterinariajdbc.model.Mascota;
 import es.daw.veterinariajdbc.repository.VeterinarioRepository;
@@ -25,7 +22,7 @@ public class MascotaService {
 
 
     /** Todos los filtros son opcionales: si llega null, ese filtro no se aplica. */
-    public List<Mascota> buscar(Integer veterinarioId, Integer anioDesde, Integer anioHasta, String nombreMascota, Integer mostrar, String orden, boolean soloCachorros) {
+    public List<Mascota> buscar(Integer veterinarioId, Integer anioDesde, Integer anioHasta, String nombreMascota, Integer mostrar, String orden, boolean soloCachorros, boolean pendientes) {
 
         LocalDate fechaCachorro = LocalDate.now().minusYears(1);
 
@@ -37,6 +34,8 @@ public class MascotaService {
             comparador = Comparator.comparing(Mascota::getFechaNacimiento).reversed();
         } else if  ("veterinario".equalsIgnoreCase(orden)) {
             comparador = Comparator.comparing((Mascota m) -> m.getVeterinario().getNombre()).thenComparing(Mascota::getNombre);
+        } else if  ("vacunas".equalsIgnoreCase(orden)) {
+            comparador = Comparator.comparing(Mascota::getVacunas).thenComparing(Mascota::getNombre);
         }
         else {
             comparador = Comparator.comparing(Mascota::getNombre);
@@ -47,6 +46,7 @@ public class MascotaService {
                 .filter(m -> anioHasta == null || m.getFechaNacimiento().getYear() <= anioHasta)
                 .filter(m -> nombreMascota == null || nombreMascota.isBlank() || m.getNombre().toLowerCase().startsWith(nombreMascota.toLowerCase()))
                 .filter(m -> !soloCachorros || m.getFechaNacimiento().isAfter(fechaCachorro))
+                .filter(m -> !pendientes || m.getVacunas() < 5 )
                 .sorted(comparador).limit(mostrar).toList();
     }
 
@@ -111,6 +111,24 @@ public class MascotaService {
         }
 
         vacunas +=1;
+
+        mascota.setVacunas(vacunas);
+
+        mascotaRepository.update(mascota);
+
+    }
+
+    public void anular(String chip) {
+
+        Mascota mascota = buscarPorChip(chip);
+
+        Integer vacunas = mascota.getVacunas();
+
+        if (vacunas == 0){
+            throw new SinVacunasException(mascota.getNombre());
+        }
+
+        vacunas -=1;
 
         mascota.setVacunas(vacunas);
 
