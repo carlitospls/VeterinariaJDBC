@@ -25,4 +25,5 @@ public class Mascota {
     private String nombre;
     private Veterinario veterinario;
     private LocalDate fechaNacimiento;
+    private Integer vacunas;
 }

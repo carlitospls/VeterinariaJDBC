@@ -19,4 +19,14 @@ public class FiltroMascotasDto {
     @Min(value = 2000, message = "{filtro.anio.rango}")
     @Max(value = 2100, message = "{filtro.anio.rango}")
     private Integer anioHasta;
+
+    private String nombreMascota;
+
+    @Min(value = 1, message = "Debe estar entre 0 y 10")
+    @Max(value = 10, message = "Debe estar entre 0 y 10")
+    private Integer mostrar;
+
+    private String orden;
+
+    private boolean soloCachorros;
 }

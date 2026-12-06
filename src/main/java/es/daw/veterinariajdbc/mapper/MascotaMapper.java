@@ -18,6 +18,7 @@ public class MascotaMapper {
         dto.setVeterinarioId(mascota.getVeterinario().getId());
         dto.setVeterinarioNombre(mascota.getVeterinario().getNombre());
         dto.setFechaNacimiento(mascota.getFechaNacimiento());
+        dto.setVacunas(mascota.getVacunas());
         return dto;
     }
 
@@ -29,6 +30,6 @@ public class MascotaMapper {
      */
     public Mascota toModelEntity(MascotaDto dto) {
         Veterinario veterinario = new Veterinario(dto.getVeterinarioId(), null);
-        return new Mascota(null, dto.getChip(), dto.getNombre(), veterinario, dto.getFechaNacimiento());
+        return new Mascota(null, dto.getChip(), dto.getNombre(), veterinario, dto.getFechaNacimiento(), dto.getVacunas());
     }
 }

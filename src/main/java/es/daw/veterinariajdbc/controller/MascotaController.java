@@ -4,6 +4,8 @@ import es.daw.veterinariajdbc.dto.VeterinarioDto;
 import es.daw.veterinariajdbc.dto.FiltroMascotasDto;
 import es.daw.veterinariajdbc.dto.MascotaDto;
 import es.daw.veterinariajdbc.exception.ChipDuplicadoException;
+import es.daw.veterinariajdbc.exception.MascotaDemasiadoJovenException;
+import es.daw.veterinariajdbc.exception.VacunacionCompletaException;
 import es.daw.veterinariajdbc.mapper.VeterinarioMapper;
 import es.daw.veterinariajdbc.mapper.MascotaMapper;
 import es.daw.veterinariajdbc.model.Mascota;
@@ -51,7 +53,7 @@ public class MascotaController {
 
         // Con errores no se añade "mascotas": la vista no muestra la tabla
         if (!result.hasErrors()) {
-            List<MascotaDto> mascotas = mascotaService.buscar(filtro.getVeterinarioId(), desde, hasta).stream()
+            List<MascotaDto> mascotas = mascotaService.buscar(filtro.getVeterinarioId(), desde, hasta, filtro.getNombreMascota(), filtro.getMostrar(), filtro.getOrden(), filtro.isSoloCachorros()).stream()
                     .map(mascotaMapper::toDto)
                     .toList();
             model.addAttribute("mascotas", mascotas);
@@ -108,6 +110,19 @@ public class MascotaController {
                          RedirectAttributes redirectAttributes) {
         mascotaService.borrar(chip);
         redirectAttributes.addFlashAttribute("mensaje", "Mascota con chip " + chip + " borrada");
+        return "redirect:/mascotas";
+    }
+    @PostMapping("/vacunar/{chip}")
+    public String vacunar(@PathVariable String chip,
+                         RedirectAttributes redirectAttributes) {
+        try {
+            mascotaService.vacunar(chip);
+            redirectAttributes.addFlashAttribute("mensaje", "Vacuna registrada para " + mascotaService.buscarPorChip(chip).getNombre() + ". LLeva " + mascotaService.buscarPorChip(chip).getVacunas() + " de 5");
+
+        } catch (VacunacionCompletaException | MascotaDemasiadoJovenException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+
+        }
         return "redirect:/mascotas";
     }
 }

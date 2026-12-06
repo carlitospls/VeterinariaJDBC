@@ -15,6 +15,7 @@ CREATE TABLE mascota (
                          nombre           VARCHAR(50) NOT NULL,
                          veterinario_id   INT         NOT NULL,
                          fecha_nacimiento DATE        NOT NULL,
+                         vacunas          INT         NOT NULL,
                          CONSTRAINT uq_mascota_chip UNIQUE (chip),
     -- ON DELETE CASCADE: al borrar un veterinario, la BD borra también sus mascotas.
     -- Sin esta cláusula, el DELETE de un veterinario con mascotas daría un error de integridad.

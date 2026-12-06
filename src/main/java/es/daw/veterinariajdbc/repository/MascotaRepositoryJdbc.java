@@ -22,7 +22,7 @@ public class MascotaRepositoryJdbc implements MascotaRepository {
      * Los alias v_id y v_nombre evitan la ambigüedad con el id dla mascota.
      */
     private static final String SELECT_BASE = """
-            SELECT m.id, m.chip, m.nombre, m.fecha_nacimiento,
+            SELECT m.id, m.chip, m.nombre, m.fecha_nacimiento, m.vacunas,
                    v.id AS v_id, v.nombre AS v_nombre
             FROM mascota m
             JOIN veterinario v ON m.veterinario_id = v.id
@@ -79,8 +79,8 @@ public class MascotaRepositoryJdbc implements MascotaRepository {
     @Override
     public void save(Mascota mascota) {
         String sql = """
-                INSERT INTO mascota (chip, nombre, veterinario_id, fecha_nacimiento)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO mascota (chip, nombre, veterinario_id, fecha_nacimiento, vacunas)
+                VALUES (?, ?, ?, ?, ?)
                 """;
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -88,6 +88,7 @@ public class MascotaRepositoryJdbc implements MascotaRepository {
             ps.setString(2, mascota.getNombre());
             ps.setInt(3, mascota.getVeterinario().getId());
             ps.setObject(4, mascota.getFechaNacimiento());   // LocalDate → DATE
+            ps.setInt(5, mascota.getVacunas());
             ps.executeUpdate();
 
             try (ResultSet claves = ps.getGeneratedKeys()) {
@@ -105,7 +106,7 @@ public class MascotaRepositoryJdbc implements MascotaRepository {
     public void update(Mascota mascota) {
         String sql = """
                 UPDATE mascota
-                SET nombre = ?, veterinario_id = ?, fecha_nacimiento = ?
+                SET nombre = ?, veterinario_id = ?, fecha_nacimiento = ?,  vacunas = ?
                 WHERE id = ?
                 """;
         try (Connection con = dataSource.getConnection();
@@ -113,7 +114,8 @@ public class MascotaRepositoryJdbc implements MascotaRepository {
             ps.setString(1, mascota.getNombre());
             ps.setInt(2, mascota.getVeterinario().getId());
             ps.setObject(3, mascota.getFechaNacimiento());
-            ps.setInt(4, mascota.getId());
+            ps.setInt(4, mascota.getVacunas());
+            ps.setInt(5, mascota.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new AccesoDatosException("Error al actualizar la mascota " + mascota.getChip(), e);
@@ -156,6 +158,7 @@ public class MascotaRepositoryJdbc implements MascotaRepository {
                 rs.getString("nombre"),
                 veterinario,
                 // getObject con el tipo: convierte DATE directamente a LocalDate
-                rs.getObject("fecha_nacimiento", LocalDate.class));
+                rs.getObject("fecha_nacimiento", LocalDate.class),
+                rs.getInt("vacunas"));
     }
 }

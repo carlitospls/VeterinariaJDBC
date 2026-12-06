@@ -43,4 +43,9 @@ public class MascotaDto {
     @PastOrPresent(message = "{mascota.fecha.futura}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaNacimiento;
+
+    @NotNull(message = "Es obligatorio introducir el número de vacunas")
+    @Min(value= 0, message = "Debe estar entre 0 y 5")
+    @Max(value = 5, message = "Debe estar entre 0 y 5")
+    private Integer vacunas;
 }

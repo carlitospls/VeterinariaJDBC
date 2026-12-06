@@ -49,6 +49,37 @@
                 <a th:href="@{/mascotas}" class="btn btn-outline-secondary">Limpiar</a>
             </div>
         </div>
+        <!-- Nuevos filtros-->
+        <div class="row g-2 align-items-start">
+            <div class="col-md-4">
+                <div class="col-md-4">
+                    <label for="nombreMascota" class="form-label">Nombre</label>
+                    <input type="text" th:field="*{nombreMascota}" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label for="mostrar" class="form-label">Mostrar</label>
+                <input type="text" inputmode="numeric" th:field="*{mostrar}" class="form-control"
+                       th:classappend="${#fields.hasErrors('mostrar')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{mostrar}">Error</div>
+            </div>
+            <div class="col-md-3">
+                <label for="orden" class="form-label">Ordenar por</label>
+                <select th:field="*{orden}" class="form-select">
+                    <option value="fecha">Nombre</option>
+                    <option value="artista">Edad</option>
+                    <option value="sala">Veterinario</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-center" style="padding-top: 2rem;">
+                <div class="form-check">
+                    <input type="checkbox" th:field="*{soloCachorros}" class="form-check-input">
+                    <label class="form-check-label" th:for="${#ids.prev('soloCachorros')}">
+                        Solo cachorros
+                    </label>
+                </div>
+            </div>
+        </div>
     </form>
 
     <!-- Si hay errores en el filtro, "mascotas" no está en el modelo -->
@@ -68,8 +99,10 @@
                     <th>Nombre</th>
                     <th>Veterinario</th>
                     <th>Nacimiento</th>
+                    <th>Vacunas</th>
                     <th class="col-accion">Editar</th>
                     <th class="col-accion">Borrar</th>
+                    <th class="col-accion">Vacunar</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -78,6 +111,8 @@
                     <td th:text="${m.nombre}">Nombre</td>
                     <td th:text="${m.veterinarioNombre}">Veterinario</td>
                     <td th:text="${#temporals.format(m.fechaNacimiento, 'dd/MM/yyyy')}">01/01/2000</td>
+                    <td th:text="${m.vacunas == 5}? 'Completa': (${m.vacunas == 0} ? 'Sin vacunar': ${m.vacunas})"></td>
+
                     <td>
                         <a th:href="@{/mascotas/editar/{chip}(chip=${m.chip})}"
                            class="btn btn-warning btn-sm" title="Editar">
@@ -89,6 +124,14 @@
                               onsubmit="return confirm('¿Seguro que quieres borrar esta mascota?');">
                             <button type="submit" class="btn btn-danger btn-sm" title="Borrar">
                                 <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        <form th:action="@{/mascotas/vacunar/{chip}(chip=${m.chip})}" method="post"
+                              onsubmit="return confirm('¿Seguro que quieres vacunar esta mascota?');">
+                            <button type="submit" class="btn btn-success" title="vacunar">
+                                <i class="bi bi-capsule-pill"></i>
                             </button>
                         </form>
                     </td>
