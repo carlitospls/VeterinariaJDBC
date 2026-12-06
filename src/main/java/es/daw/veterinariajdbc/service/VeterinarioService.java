@@ -1,0 +1,54 @@
+package es.daw.veterinariajdbc.service;
+
+import es.daw.veterinariajdbc.exception.RecursoNoEncontradoException;
+import es.daw.veterinariajdbc.model.Veterinario;
+import es.daw.veterinariajdbc.repository.VeterinarioRepository;
+import es.daw.veterinariajdbc.repository.MascotaRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class VeterinarioService {
+
+    private final VeterinarioRepository veterinarioRepository;
+    private final MascotaRepository mascotaRepository;
+
+
+    public List<Veterinario> listar() {
+        return veterinarioRepository.findAll();
+    }
+
+    public Veterinario buscarPorId(Integer id) {
+        return veterinarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No existe el veterinario indicada"));
+    }
+
+    public Veterinario crear(Veterinario veterinario) {
+        veterinario.setNombre(veterinario.getNombre().trim());
+        veterinarioRepository.save(veterinario);
+        return veterinario;
+    }
+
+    public Veterinario actualizar(Veterinario veterinario) {
+        buscarPorId(veterinario.getId());
+        veterinario.setNombre(veterinario.getNombre().trim());
+        veterinarioRepository.update(veterinario);
+        return veterinario;
+    }
+
+    /**
+     * Borra el veterinario y devuelve cuántas mascotas tenía.
+     * Las mascotas NO se borran aquí: lo hace la BD por el ON DELETE CASCADE.
+     * Por eso hay que contarlos antes: después ya no existen.
+     */
+    public int borrar(Integer id) {
+        buscarPorId(id);
+        int numMascotas = mascotaRepository.countByVeterinarioId(id);
+        veterinarioRepository.delete(id);
+        return numMascotas;
+    }
+}

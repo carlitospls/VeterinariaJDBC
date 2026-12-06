@@ -1,0 +1,113 @@
+package es.daw.veterinariajdbc.controller;
+
+import es.daw.veterinariajdbc.dto.VeterinarioDto;
+import es.daw.veterinariajdbc.dto.FiltroMascotasDto;
+import es.daw.veterinariajdbc.dto.MascotaDto;
+import es.daw.veterinariajdbc.exception.ChipDuplicadoException;
+import es.daw.veterinariajdbc.mapper.VeterinarioMapper;
+import es.daw.veterinariajdbc.mapper.MascotaMapper;
+import es.daw.veterinariajdbc.model.Mascota;
+import es.daw.veterinariajdbc.service.VeterinarioService;
+import es.daw.veterinariajdbc.service.MascotaService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/mascotas")
+@RequiredArgsConstructor
+public class MascotaController {
+
+    private final MascotaService mascotaService;
+    private final VeterinarioService veterinarioService;
+    private final MascotaMapper mascotaMapper;
+    private final VeterinarioMapper veterinarioMapper;
+
+    /** Disponible en todas las vistas de este controlador, también al volver con errores. */
+    @ModelAttribute("veterinarios")
+    public List<VeterinarioDto> veterinarios() {
+        return veterinarioService.listar().stream()
+                .map(veterinarioMapper::toDto)
+                .toList();
+    }
+
+    // READ: listado con filtros opcionales
+    @GetMapping
+    public String listar(@Valid @ModelAttribute("filtro") FiltroMascotasDto filtro,
+                         BindingResult result,
+                         Model model) {
+
+        Integer desde = filtro.getAnioDesde();
+        Integer hasta = filtro.getAnioHasta();
+        if (desde != null && hasta != null && hasta < desde) {
+            result.rejectValue("anioHasta", "filtro.rango.invalido");
+        }
+
+        // Con errores no se añade "mascotas": la vista no muestra la tabla
+        if (!result.hasErrors()) {
+            List<MascotaDto> mascotas = mascotaService.buscar(filtro.getVeterinarioId(), desde, hasta).stream()
+                    .map(mascotaMapper::toDto)
+                    .toList();
+            model.addAttribute("mascotas", mascotas);
+        }
+
+        return "mascotas/lista";
+    }
+
+    @GetMapping("/nuevo")
+    public String nuevo(Model model) {
+        model.addAttribute("mascotaDto", new MascotaDto());
+        return "mascotas/formulario";
+    }
+
+    @GetMapping("/editar/{chip}")
+    public String editar(@PathVariable String chip, Model model) {
+        Mascota mascota = mascotaService.buscarPorChip(chip);   // 404 si no existe
+        model.addAttribute("mascotaDto", mascotaMapper.toDto(mascota));
+        return "mascotas/formulario";
+    }
+
+    @PostMapping("/guardar")
+    public String guardar(@Valid @ModelAttribute MascotaDto mascotaDto,
+                          BindingResult result,
+                          RedirectAttributes redirectAttributes) {
+
+        if (result.hasErrors()) {
+            return "mascotas/formulario";
+        }
+
+        Mascota mascota = mascotaMapper.toModelEntity(mascotaDto);
+
+        if (mascotaDto.isEdicion()) {
+            Mascota actualizada = mascotaService.actualizar(mascota);
+            redirectAttributes.addFlashAttribute("mensaje",
+                    "Mascota " + actualizada.getNombre() + " actualizada");
+        } else {
+            try {
+                Mascota creada = mascotaService.crear(mascota);
+                redirectAttributes.addFlashAttribute("mensaje",
+                        "Mascota " + creada.getNombre() + " creada");
+            } catch (ChipDuplicadoException e) {
+                // Regla de negocio: se muestra junto al campo, sin perder los datos
+                result.rejectValue("chip", "mascota.chip.duplicado");
+                return "mascotas/formulario";
+            }
+        }
+
+        return "redirect:/mascotas";
+    }
+
+    @PostMapping("/borrar/{chip}")
+    public String borrar(@PathVariable String chip,
+                         RedirectAttributes redirectAttributes) {
+        mascotaService.borrar(chip);
+        redirectAttributes.addFlashAttribute("mensaje", "Mascota con chip " + chip + " borrada");
+        return "redirect:/mascotas";
+    }
+}

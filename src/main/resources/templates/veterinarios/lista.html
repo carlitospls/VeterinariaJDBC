@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Veterinarios')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="titulo-seccion">🩺 Veterinarios</h2>
+    <a th:href="@{/veterinarios/nuevo}" class="btn btn-success">
+      <i class="bi bi-plus-lg"></i> Añadir veterinario
+    </a>
+  </div>
+
+  <div th:replace="~{fragments/layout :: alertas}"></div>
+
+  <table class="table table-bordered table-hover bg-white align-middle">
+    <thead class="table-dark">
+    <tr>
+      <th>Nombre</th>
+      <th class="col-accion">Editar</th>
+      <th class="col-accion">Borrar</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:if="${#lists.isEmpty(veterinarios)}">
+      <td colspan="3" class="text-center text-muted">No hay veterinarios</td>
+    </tr>
+    <tr th:each="v : ${veterinarios}">
+      <td th:text="${v.nombre}">Nombre</td>
+      <td>
+        <a th:href="@{/veterinarios/editar/{id}(id=${v.id})}"
+           class="btn btn-warning btn-sm" title="Editar">
+          <i class="bi bi-pencil"></i>
+        </a>
+      </td>
+      <td>
+        <form th:action="@{/veterinarios/borrar/{id}(id=${v.id})}" method="post"
+              onsubmit="return confirm('Se borrarán también todas sus mascotas. ¿Continuar?');">
+          <button type="submit" class="btn btn-danger btn-sm" title="Borrar">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mascotas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="titulo-seccion">🐾 Mascotas</h2>
+        <a th:href="@{/mascotas/nuevo}" class="btn btn-success">
+            <i class="bi bi-plus-lg"></i> Añadir mascota
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <!-- Por GET: los filtros quedan en la URL y se conservan tras buscar -->
+    <form th:action="@{/mascotas}" th:object="${filtro}" method="get"
+          class="card card-body shadow-sm mb-3" novalidate>
+        <div class="row g-2 align-items-start">
+            <div class="col-md-4">
+                <label for="veterinarioId" class="form-label">Veterinario</label>
+                <select th:field="*{veterinarioId}" class="form-select"
+                        th:classappend="${#fields.hasErrors('veterinarioId')} ? 'is-invalid'">
+                    <option value="">Todos los veterinarios</option>
+                    <option th:each="v : ${veterinarios}"
+                            th:value="${v.id}"
+                            th:text="${v.nombre}">Veterinario</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{veterinarioId}">Error</div>
+            </div>
+            <div class="col-md-2">
+                <label for="anioDesde" class="form-label">Desde</label>
+                <input type="text" inputmode="numeric" th:field="*{anioDesde}" class="form-control"
+                       th:classappend="${#fields.hasErrors('anioDesde')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{anioDesde}">Error</div>
+            </div>
+            <div class="col-md-2">
+                <label for="anioHasta" class="form-label">Hasta</label>
+                <input type="text" inputmode="numeric" th:field="*{anioHasta}" class="form-control"
+                       th:classappend="${#fields.hasErrors('anioHasta')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{anioHasta}">Error</div>
+            </div>
+            <div class="col-md-4 d-flex gap-2 text-nowrap" style="padding-top: 2rem;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+                <a th:href="@{/mascotas}" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Si hay errores en el filtro, "mascotas" no está en el modelo -->
+    <th:block th:if="${mascotas != null}">
+
+        <p th:if="${#lists.isEmpty(mascotas)}" class="alert alert-info">
+            No hay mascotas con esos filtros
+        </p>
+
+        <th:block th:unless="${#lists.isEmpty(mascotas)}">
+            <p class="text-muted" th:text="|${#lists.size(mascotas)} mascotas encontradas|">0 mascotas</p>
+
+            <table class="table table-bordered table-hover bg-white align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>Chip</th>
+                    <th>Nombre</th>
+                    <th>Veterinario</th>
+                    <th>Nacimiento</th>
+                    <th class="col-accion">Editar</th>
+                    <th class="col-accion">Borrar</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${mascotas}">
+                    <td th:text="${m.chip}">000000000000000</td>
+                    <td th:text="${m.nombre}">Nombre</td>
+                    <td th:text="${m.veterinarioNombre}">Veterinario</td>
+                    <td th:text="${#temporals.format(m.fechaNacimiento, 'dd/MM/yyyy')}">01/01/2000</td>
+                    <td>
+                        <a th:href="@{/mascotas/editar/{chip}(chip=${m.chip})}"
+                           class="btn btn-warning btn-sm" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                    <td>
+                        <form th:action="@{/mascotas/borrar/{chip}(chip=${m.chip})}" method="post"
+                              onsubmit="return confirm('¿Seguro que quieres borrar esta mascota?');">
+                            <button type="submit" class="btn btn-danger btn-sm" title="Borrar">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+    </th:block>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
