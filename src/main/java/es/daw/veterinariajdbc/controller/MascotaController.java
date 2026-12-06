@@ -3,10 +3,7 @@ package es.daw.veterinariajdbc.controller;
 import es.daw.veterinariajdbc.dto.VeterinarioDto;
 import es.daw.veterinariajdbc.dto.FiltroMascotasDto;
 import es.daw.veterinariajdbc.dto.MascotaDto;
-import es.daw.veterinariajdbc.exception.ChipDuplicadoException;
-import es.daw.veterinariajdbc.exception.MascotaDemasiadoJovenException;
-import es.daw.veterinariajdbc.exception.SinVacunasException;
-import es.daw.veterinariajdbc.exception.VacunacionCompletaException;
+import es.daw.veterinariajdbc.exception.*;
 import es.daw.veterinariajdbc.mapper.VeterinarioMapper;
 import es.daw.veterinariajdbc.mapper.MascotaMapper;
 import es.daw.veterinariajdbc.model.Mascota;
@@ -88,20 +85,22 @@ public class MascotaController {
 
         Mascota mascota = mascotaMapper.toModelEntity(mascotaDto);
 
-        if (mascotaDto.isEdicion()) {
-            Mascota actualizada = mascotaService.actualizar(mascota);
-            redirectAttributes.addFlashAttribute("mensaje",
-                    "Mascota " + actualizada.getNombre() + " actualizada");
-        } else {
-            try {
+        try {                                          // ← el try se abre AQUÍ, antes del if
+            if (mascotaDto.isEdicion()) {
+                Mascota actualizada = mascotaService.actualizar(mascota);
+                redirectAttributes.addFlashAttribute("mensaje",
+                        "Mascota " + actualizada.getNombre() + " actualizada");
+            } else {
                 Mascota creada = mascotaService.crear(mascota);
                 redirectAttributes.addFlashAttribute("mensaje",
                         "Mascota " + creada.getNombre() + " creada");
-            } catch (ChipDuplicadoException e) {
-                // Regla de negocio: se muestra junto al campo, sin perder los datos
-                result.rejectValue("chip", "mascota.chip.duplicado");
-                return "mascotas/formulario";
             }
+        } catch (ChipDuplicadoException e) {           // ← y los catch van DESPUÉS de cerrar el if/else
+            result.rejectValue("chip", "mascota.chip.duplicado");
+            return "mascotas/formulario";
+        } catch (VeterinarioCompletoException e) {
+            result.rejectValue("veterinarioId", "mascota.veterinario.completo");
+            return "mascotas/formulario";
         }
 
         return "redirect:/mascotas";

@@ -61,6 +61,7 @@ public class MascotaService {
         if (mascotaRepository.findByChip(mascota.getChip()).isPresent()) {
             throw new ChipDuplicadoException(mascota.getChip());
         }
+
         prepararParaGuardar(mascota);
         mascotaRepository.save(mascota);
         return mascota;
@@ -92,7 +93,17 @@ public class MascotaService {
         Veterinario veterinario = veterinarioRepository.findById(veterinarioId)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe el veterinario indicada"));
+
         mascota.setVeterinario(veterinario);   // ahora lleva también el nombre
+        long cuantas = mascotaRepository.findAll().stream()
+                .filter(m -> m.getVeterinario().equals(veterinarioId)/* ¿esta mascota es del veterinario elegido? */)
+                .filter(m -> !m.getChip().equals(mascota.getChip()))
+                .count();
+        
+        if (cuantas > 5){
+            throw new VeterinarioCompletoException(veterinario.getNombre());
+        }
+
     }
 
     public void vacunar(String chip) {
