@@ -1,6 +1,8 @@
 package es.daw.veterinariajdbc.service;
 
 import es.daw.veterinariajdbc.exception.RecursoNoEncontradoException;
+import es.daw.veterinariajdbc.exception.VeterinarioCompletoException;
+import es.daw.veterinariajdbc.exception.VeterinarioConMascotaException;
 import es.daw.veterinariajdbc.model.Veterinario;
 import es.daw.veterinariajdbc.repository.VeterinarioRepository;
 import es.daw.veterinariajdbc.repository.MascotaRepository;
@@ -48,6 +50,10 @@ public class VeterinarioService {
     public int borrar(Integer id) {
         buscarPorId(id);
         int numMascotas = mascotaRepository.countByVeterinarioId(id);
+
+        if (numMascotas > 0) {
+            throw new VeterinarioConMascotaException(veterinarioRepository.findById(id).get().getNombre());
+        }
         veterinarioRepository.delete(id);
         return numMascotas;
     }
