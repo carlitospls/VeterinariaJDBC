@@ -96,11 +96,11 @@ public class MascotaService {
 
         mascota.setVeterinario(veterinario);   // ahora lleva también el nombre
         long cuantas = mascotaRepository.findAll().stream()
-                .filter(m -> m.getVeterinario().equals(veterinarioId)/* ¿esta mascota es del veterinario elegido? */)
+                .filter(m -> m.getVeterinario().getId().equals(veterinarioId)/* ¿esta mascota es del veterinario elegido? */)
                 .filter(m -> !m.getChip().equals(mascota.getChip()))
                 .count();
         
-        if (cuantas > 5){
+        if (cuantas == 4){
             throw new VeterinarioCompletoException(veterinario.getNombre());
         }
 
