@@ -100,7 +100,7 @@ public class MascotaService {
                 .filter(m -> !m.getChip().equals(mascota.getChip()))
                 .count();
         
-        if (cuantas == 4){
+        if (cuantas >= 5){
             throw new VeterinarioCompletoException(veterinario.getNombre());
         }
 
