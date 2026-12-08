@@ -86,6 +86,7 @@ public class MascotaService {
 
     // Reglas comunes a crear y actualizar
     private void prepararParaGuardar(Mascota mascota) {
+
         mascota.setNombre(mascota.getNombre().trim());
 
         // Regla de negocio: el veterinario tiene que existir

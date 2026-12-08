@@ -2,6 +2,7 @@ package es.daw.veterinariajdbc.controller;
 
 import es.daw.veterinariajdbc.dto.VeterinarioDto;
 import es.daw.veterinariajdbc.exception.VeterinarioConMascotaException;
+import es.daw.veterinariajdbc.exception.VeterinarioDuplicadoException;
 import es.daw.veterinariajdbc.mapper.VeterinarioMapper;
 import es.daw.veterinariajdbc.model.Veterinario;
 import es.daw.veterinariajdbc.service.VeterinarioService;
@@ -56,18 +57,25 @@ public class VeterinarioController {
 
         Veterinario veterinario = veterinarioMapper.toModelEntity(veterinarioDto);
 
-        if (veterinarioDto.getId() == null) {
-            Veterinario creado = veterinarioService.crear(veterinario);
-            redirectAttributes.addFlashAttribute("mensaje",
-                    "Veterinario " + creado.getNombre() + " creado");
-        } else {
-            Veterinario actualizado = veterinarioService.actualizar(veterinario);
-            redirectAttributes.addFlashAttribute("mensaje",
-                    "Veterinario " + actualizado.getNombre() + " actualizado");
+        try {
+            if (veterinarioDto.getId() == null) {
+                Veterinario creado = veterinarioService.crear(veterinario);
+                redirectAttributes.addFlashAttribute("mensaje",
+                        "Veterinario " + creado.getNombre() + " creado");
+            } else {
+                Veterinario actualizado = veterinarioService.actualizar(veterinario);
+                redirectAttributes.addFlashAttribute("mensaje",
+                        "Veterinario " + actualizado.getNombre() + " actualizado");
+            }
+
+        } catch (VeterinarioDuplicadoException e) {
+            result.rejectValue("nombre", "veterinario.nombre.duplicado");
+            return "veterinario/formulario";
         }
 
         return "redirect:/veterinarios";
     }
+
 
     @PostMapping("/borrar/{id}")
     public String borrar(@PathVariable Integer id,
@@ -79,13 +87,15 @@ public class VeterinarioController {
             redirectAttributes.addFlashAttribute("mensaje",
                     "Veterinario " + nombre + " borrado junto con " + mascotas);
 
-        }catch (VeterinarioConMascotaException e){
+        } catch (VeterinarioConMascotaException e) {
 
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
 
-
         return "redirect:/veterinarios";
     }
 }
+
+
+
