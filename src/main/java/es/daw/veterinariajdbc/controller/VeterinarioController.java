@@ -4,8 +4,6 @@ import es.daw.veterinariajdbc.dto.VeterinarioDto;
 import es.daw.veterinariajdbc.exception.VeterinarioConMascotaException;
 import es.daw.veterinariajdbc.mapper.VeterinarioMapper;
 import es.daw.veterinariajdbc.model.Veterinario;
-import es.daw.veterinariajdbc.repository.MascotaRepositoryJdbc;
-import es.daw.veterinariajdbc.service.MascotaService;
 import es.daw.veterinariajdbc.service.VeterinarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +22,6 @@ public class VeterinarioController {
 
     private final VeterinarioService veterinarioService;
     private final VeterinarioMapper veterinarioMapper;
-    private final MascotaService mascotaService;
-    private final MascotaRepositoryJdbc mascotaRepositoryJdbc;
 
     @GetMapping
     public String listar(Model model) {
