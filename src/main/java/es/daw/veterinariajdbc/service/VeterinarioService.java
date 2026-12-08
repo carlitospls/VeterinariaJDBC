@@ -52,7 +52,7 @@ public class VeterinarioService {
         int numMascotas = mascotaRepository.countByVeterinarioId(id);
 
         if (numMascotas > 0) {
-            throw new VeterinarioConMascotaException(veterinarioRepository.findById(id).get().getNombre());
+            throw new VeterinarioConMascotaException(veterinarioRepository.findById(id).get().getNombre(), numMascotas);
         }
         veterinarioRepository.delete(id);
         return numMascotas;

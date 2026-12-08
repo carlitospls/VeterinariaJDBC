@@ -81,7 +81,7 @@ public class VeterinarioController {
 
         }catch (VeterinarioConMascotaException e){
 
-            redirectAttributes.addFlashAttribute("mensaje",e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
 
