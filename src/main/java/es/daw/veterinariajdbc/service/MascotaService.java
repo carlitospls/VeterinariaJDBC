@@ -81,6 +81,12 @@ public class MascotaService {
 
     public void borrar(String chip) {
         Mascota mascota = buscarPorChip(chip);
+        List<Mascota>mascotasEnSeguimiento = mascotaRepository.findAll().stream()
+                .filter(m -> m.getFechaNacimiento().minusYears(1).isAfter(mascota.getFechaNacimiento()))
+                .toList();
+        if (mascotasEnSeguimiento.contains(mascota)) {
+            throw new MascotaCachorroException(chip);
+        }
         mascotaRepository.delete(mascota.getId());
     }
 

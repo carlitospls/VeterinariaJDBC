@@ -109,8 +109,14 @@ public class MascotaController {
     @PostMapping("/borrar/{chip}")
     public String borrar(@PathVariable String chip,
                          RedirectAttributes redirectAttributes) {
-        mascotaService.borrar(chip);
-        redirectAttributes.addFlashAttribute("mensaje", "Mascota con chip " + chip + " borrada");
+        try {
+
+            mascotaService.borrar(chip);
+            redirectAttributes.addFlashAttribute("mensaje", "Mascota con chip " + chip + " borrada");
+        }catch (MascotaCachorroException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+
+        }
         return "redirect:/mascotas";
     }
     @PostMapping("/vacunar/{chip}")
