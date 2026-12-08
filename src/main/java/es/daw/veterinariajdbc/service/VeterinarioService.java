@@ -48,7 +48,7 @@ public class VeterinarioService {
      * Por eso hay que contarlos antes: después ya no existen.
      */
     public int borrar(Integer id) {
-        buscarPorId(id);
+
         int numMascotas = mascotaRepository.countByVeterinarioId(id);
 
         if (numMascotas > 0) {
