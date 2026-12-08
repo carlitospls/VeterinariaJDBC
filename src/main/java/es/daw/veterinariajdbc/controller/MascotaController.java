@@ -110,8 +110,10 @@ public class MascotaController {
     public String borrar(@PathVariable String chip,
                          RedirectAttributes redirectAttributes) {
         try {
+            Mascota mascota = mascotaService.buscarPorChip(chip);
             mascotaService.borrar(chip);
-            redirectAttributes.addFlashAttribute("mensaje", "Mascota con chip " + chip + " borrada");
+
+            redirectAttributes.addFlashAttribute("mensaje", "Mascota " + mascota.getNombre() + " borrada");
         }catch (MascotaCachorroException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
 
