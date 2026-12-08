@@ -70,7 +70,7 @@ public class VeterinarioController {
 
         } catch (VeterinarioDuplicadoException e) {
             result.rejectValue("nombre", "veterinario.nombre.duplicado");
-            return "veterinario/formulario";
+            return "veterinarios/formulario";
         }
 
         return "redirect:/veterinarios";
